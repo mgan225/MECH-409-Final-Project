@@ -1,0 +1,45 @@
+% MECH 409 Course Project
+% Solve for forward & inverse dynamics problem to show when mechanical
+% energy is conserved
+% run CourseProject.al
+
+% Set up problem
+SetDefaults(Autolev)
+SetBasisSubscripts(x,y,z)
+SetAutoOverwrite(On)
+Degrees Off
+
+Newtonian N % nx> is forward, ny> is upward, and nz> is right
+Bodies A, B, C, D, E % A left shank, B left thigh, C torso, D right thigh, E right shank
+Frames N 
+Mass 
+Inertia 
+Constants 
+Variables q{4}''
+Variables TKRz, THRy, THRx, THRz
+
+% Road Map - forward 
+% “Free body”   Equation   Direction   Unknowns
+% -----------   --------   ---------   --------
+%      E         M_E_Eo>      ez>      q1'', q2'', q3'', q4''
+%     DE        M_DE_Do>      dx>      q1'', q2'', q3'', q4''
+%     DE        M_DE_Do>      dy>      q1'', q2'', q3'', q4''
+%     DE        M_DE_Do>      dz>      q1'', q2'', q3'', q4''
+
+% 1. Rotation matrices
+Simprot(N, A, 3, 0)
+Simprot(A, B, 3, 0)
+Simprot(B, C, 3, 0)
+Simprot(C, C2, 3, q1)
+Simprot(C2, C3, 1, q2)
+Simprot(C3, D, 2, q3)
+Simprot(D, E, 3, q4)
+
+
+% Road Map - inverse 
+% “Free body”   Equation   Direction   Unknowns
+% -----------   --------   ---------   --------
+%      E         M_E_Eo>      ez>         Tkz
+%     DE        M_DE_Do>      dx>         Thx
+%     DE        M_DE_Do>      dy>         Thy
+%     DE        M_DE_Do>      dz>         Thz
