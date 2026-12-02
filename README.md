@@ -24,7 +24,7 @@ Professor: Dr. BJ Fregly
 - the final submitted report
 
 ## How to run 
-** Note that having a MotionGenesis license is required. To be honest, I'm finding out whether I can even have this GitHub set up the way it's currently set up (i.e. can MotionGenesis run files that's not directly in the same folder??) like after I write this README so honestly, if you're seeing this message, that means either I haven't tried it yet, or I was scared of nothing ** 
+*Note that having a MotionGenesis license is required. To be honest, I'm finding out whether I can even have this GitHub set up the way it's currently set up (i.e. can MotionGenesis run files that's not directly in the same folder??) like after I write this README so honestly, if you're seeing this message, that means either I haven't tried it yet, or I was scared of nothing* 
 1. Run the MotionGenesis `.al` file to generate the MATLAB file (no clue what it's named yet)
 2. Paste the outputted equations into (insert name)
 3. Run (insert name) in MATLAB; it SHOULD perform the inverse dynamics, the forward dynamics, and the energy check simulations
