@@ -1,0 +1,956 @@
+   (1) % MECH 409 Course Project
+   (2) % Solve for forward & inverse dynamics problem to show when mechanical
+   (3) % energy is conserved
+   (4) % run CourseProject.al
+   (5) % Set up problem
+   (6) SetDefaults(Autolev)
+   (7) SetBasisSubscripts(x,y,z)
+   (8) SetAutoOverwrite(On)
+   (9) Degrees Off
+   (10) Newtonian N % nx> is forward, ny> is upward, and nz> is right
+   (11) Bodies  C, D, E % C torso, D right thigh, E right shank
+   (12) Frames CR1, CR2 % intermediate frames
+   (13) Mass C=mC, D=mD, E=mE
+   (14) mC = 18
+-> (15) mC = 18
+
+   (16) mD = 17
+-> (17) mD = 17
+
+   (18) mE =  9
+-> (19) mE = 9
+
+   (20) Inertia D, IDxx, IDyy, IDzz, 0, 0, 0
+-> (21) I_D_DO>> = IDxx*Dx>*Dx> + IDyy*Dy>*Dy> + IDzz*Dz>*Dz>
+
+   (22) IDxx = 0.27809
+-> (23) IDxx = 0.27809
+
+   (24) IDyy = 0.10285
+-> (25) IDyy = 0.10285
+
+   (26) IDzz = 0.27809
+-> (27) IDzz = 0.27809
+
+   (28) Inertia E, IExx, IEyy, IEzz, 0, 0, 0
+-> (29) I_E_EO>> = IExx*Ex>*Ex> + IEyy*Ey>*Ey> + IEzz*Ez>*Ez>
+
+   (30) IExx = 0.1467
+-> (31) IExx = 0.1467
+
+   (32) IEyy = 0.0288
+-> (33) IEyy = 0.0288
+
+   (34) IEzz = 0.1467
+-> (35) IEzz = 0.1467
+
+   (36) Constants g
+   (37) g = 9.81 % m/s^2
+-> (38) g = 9.81
+
+   (39) Variables q{4}''
+   (40) Variables TKRz, THRy, THRx, THRz
+   (41) Points EK, DH
+   (42) % Road Map - forward 
+   (43) % “Free body”   Equation   Direction   Unknowns
+   (44) % -----------   --------   ---------   --------
+   (45) %      E         M_E_EK>      ez>      q1'', q2'', q3'', q4''
+   (46) %     DE        M_DE_DH>      dx>      q1'', q2'', q3'', q4''
+   (47) %     DE        M_DE_DH>      dy>      q1'', q2'', q3'', q4''
+   (48) %     DE        M_DE_DH>      dz>      q1'', q2'', q3'', q4''
+   (49) % 1. Rotation matrices
+   (50) C_N = [0.9451641,-0.168248,0.2799238;0.1605056, 0.9857406, 0.05053088;-0.284434, -0.002830637,0.9586914]  % from Script1.al
+-> (51) C_N = [0.9451641, -0.168248, 0.2799238; 0.1605056, 0.9857406, 0.050530
+        88; -0.284434, -0.002830637, 0.9586914]
+
+   (52) Simprot(C, CR1, 3, q1)
+-> (53) C_CR1 = [cos(q1), -sin(q1), 0; sin(q1), cos(q1), 0; 0, 0, 1]
+
+   (54) Simprot(CR1, CR2, 1, q2)
+-> (55) CR1_CR2 = [1, 0, 0; 0, cos(q2), -sin(q2); 0, sin(q2), cos(q2)]
+
+   (56) Simprot(CR2, D, 2, q3)
+-> (57) CR2_D = [cos(q3), 0, sin(q3); 0, 1, 0; -sin(q3), 0, cos(q3)]
+
+   (58) Simprot(D, E, 3, q4)
+-> (59) D_E = [cos(q4), -sin(q4), 0; sin(q4), cos(q4), 0; 0, 0, 1]
+
+   (60) % Rotational Kinematics
+   (61) w_C_N> = 0> % C is fixed in N
+-> (62) w_C_N> = 0>
+
+   (63) w_CR1_C> = q1'*cz>
+-> (64) w_CR1_C> = q1'*Cz>
+
+   (65) w_CR2_CR1> = q2'*cr1x>
+-> (66) w_CR2_CR1> = q2'*CR1x>
+
+   (67) w_D_CR2> = q3'*dy>
+-> (68) w_D_CR2> = q3'*Dy>
+
+   (69) w_E_D> = q4'*ez>
+-> (70) w_E_D> = q4'*Ez>
+
+   (71) w_D_N> = w_C_N> + w_CR1_C> + w_CR2_CR1> + w_D_CR2>
+-> (72) w_D_N> = (cos(q3)*q2'-sin(q3)*cos(q2)*q1')*Dx> + (q3'+sin(q2)*q1')*Dy>
+        + (sin(q3)*q2'+cos(q2)*cos(q3)*q1')*Dz>
+
+   (73) w_E_N> = w_D_N> + w_E_D>
+-> (74) w_E_N> = (sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(
+        q2)*q1'))*Ex> + (cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)
+        *cos(q2)*q1'))*Ey> + (q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*Ez>
+
+   (75) alf_D_N> = Dt(w_D_N>, N)
+-> (76) alf_D_N> = (sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(
+        q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')*Dx> + (cos(q2)*q1'*q2'+q3''+
+        sin(q2)*q1'')*Dy> + (cos(q3)*q2'*q3'+sin(q3)*q2''+cos(q2)*cos(q3)*q1''-
+        sin(q2)*cos(q3)*q1'*q2'-sin(q3)*cos(q2)*q1'*q3')*Dz>
+
+   (77) alf_E_N> = Dt(w_E_N>, N)
+-> (78) alf_E_N> = (cos(q4)*q4'*(q3'+sin(q2)*q1')+sin(q4)*(cos(q2)*q1'*q2'+q3''
+        +sin(q2)*q1'')+cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*
+        q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')-sin(q4)*q4'*(cos(
+        q3)*q2'-sin(q3)*cos(q2)*q1'))*Ex> + (cos(q4)*(cos(q2)*q1'*q2'+q3''+sin(
+        q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*(cos(q3)*q2'-sin(
+        q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*
+        q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))*Ey> + (cos(q3)*
+        q2'*q3'+q4''+sin(q3)*q2''+cos(q2)*cos(q3)*q1''-sin(q2)*cos(q3)*q1'*q2'-
+        sin(q3)*cos(q2)*q1'*q3')*Ez>
+
+   (79) % Translational Kinematics
+   (80) p_DH_Do> = - 0.20 * dy> % [m]
+-> (81) p_DH_Do> = -0.2*Dy>
+
+   (82) p_Do_EK> = - 0.20 * dy>% [m]
+-> (83) p_Do_EK> = -0.2*Dy>
+
+   (84) p_EK_Eo> = - 0.21 * ey>% [m]
+-> (85) p_EK_Eo> = -0.21*Ey>
+
+   (86) p_DH_Eo> = p_DH_Do> + p_Do_EK> + p_EK_Eo>
+-> (87) p_DH_Eo> = -0.4*Dy> - 0.21*Ey>
+
+   (88) v_Do_N> = Dt(p_DH_Do>, N)
+-> (89) v_Do_N> = (0.2*sin(q3)*q2'+0.2*cos(q2)*cos(q3)*q1')*Dx> + (0.2*sin(q3)*
+        cos(q2)*q1'-0.2*cos(q3)*q2')*Dz>
+
+   (90) v_Eo_N> = Dt(p_DH_Eo>, N)
+-> (91) v_Eo_N> = (0.4*sin(q3)*q2'+0.4*cos(q2)*cos(q3)*q1')*Dx> + (0.4*sin(q3)*
+        cos(q2)*q1'-0.4*cos(q3)*q2'-0.21*sin(q4)*(q3'+sin(q2)*q1')-0.21*cos(q4)
+        *(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*Dz> + (0.21*q4'+0.21*sin(q3)*q2'+
+        0.21*cos(q2)*cos(q3)*q1')*Ex>
+
+   (92) a_Do_N> = Dt(v_Do_N>, N)
+-> (93) a_Do_N> = (0.2*cos(q3)*q2'*q3'+0.2*sin(q3)*q2''+0.2*cos(q2)*cos(q3)*q1
+        ''-0.2*sin(q2)*cos(q3)*q1'*q2'-0.2*sin(q3)*cos(q2)*q1'*q3'-0.2*(q3'+sin
+        (q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*Dx> + (0.2*(sin(q3)*q2'+
+        cos(q2)*cos(q3)*q1')^2+0.2*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')^2)*Dy> + (
+        0.2*sin(q3)*q2'*q3'+0.2*cos(q2)*cos(q3)*q1'*q3'+0.2*sin(q3)*cos(q2)*q1
+        ''-0.2*sin(q2)*sin(q3)*q1'*q2'-0.2*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(
+        q2)*cos(q3)*q1')-0.2*cos(q3)*q2'')*Dz>
+
+   (94) a_Eo_N> = Dt(v_Eo_N>, N)
+-> (95) a_Eo_N> = (0.4*cos(q3)*q2'*q3'+0.21*(q3'+sin(q2)*q1')*(1.904762*sin(q3)
+        *cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(
+        cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+0.4*sin(q3)*q2''+0.4*cos(q2)*cos(q3)*
+        q1''-0.4*sin(q2)*cos(q3)*q1'*q2'-0.4*sin(q3)*cos(q2)*q1'*q3')*Dx> + (
+        0.4*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-0.21*(cos(q3)*q2'-sin(q3)*cos(
+        q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(
+        q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))*Dy> + (0.4
+        *sin(q3)*q2'*q3'+0.4*cos(q2)*cos(q3)*q1'*q3'+0.21*sin(q4)*q4'*(cos(q3)*
+        q2'-sin(q3)*cos(q2)*q1')+0.4*sin(q3)*cos(q2)*q1''-0.4*sin(q2)*sin(q3)*
+        q1'*q2'-0.21*cos(q4)*q4'*(q3'+sin(q2)*q1')-0.4*(q3'+sin(q2)*q1')*(sin(
+        q3)*q2'+cos(q2)*cos(q3)*q1')-0.21*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')
+        *(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-
+        0.4*cos(q3)*q2''-0.21*sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-0.21*
+        cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*
+        cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))*Dz> + (0.21*cos(q3)*q2'*q3'+0.21
+        *q4''+0.21*sin(q3)*q2''+0.21*cos(q2)*cos(q3)*q1''-0.21*sin(q2)*cos(q3)*
+        q1'*q2'-0.21*sin(q3)*cos(q2)*q1'*q3')*Ex> + 0.21*(q4'+sin(q3)*q2'+cos(
+        q2)*cos(q3)*q1')^2*Ey>
+
+   (96) % Angular & Linear Momentum
+   (97) L_D_N> = mD * v_Do_N>
+-> (98) L_D_N> = 0.2*mD*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*Dx> - 0.2*mD*(cos(q3)
+        *q2'-sin(q3)*cos(q2)*q1')*Dz>
+
+   (99) L_E_N> = mE * v_Eo_N>
+-> (100) L_E_N> = 0.4*mE*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*Dx> + 0.21*mE*(1.90
+         4762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1'
+         )-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*Dz> + 0.21*mE*(q4'+sin(
+         q3)*q2'+cos(q2)*cos(q3)*q1')*Ex>
+
+   (101) H_D_Do_N> = Dot(I_D_Do>>, w_D_N>)
+-> (102) H_D_Do_N> = IDxx*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*Dx> + IDyy*(q3'+sin
+         (q2)*q1')*Dy> + IDzz*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*Dz>
+
+   (103) H_E_Eo_N> = Dot(I_E_Eo>>, w_E_N>)
+-> (104) H_E_Eo_N> = IExx*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1'))*Ex> + IEyy*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(
+         q3)*q2'-sin(q3)*cos(q2)*q1'))*Ey> + IEzz*(q4'+sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')*Ez>
+
+   (105) % Applied Forces and Torques
+   (106) F_Do> = -mD*g*ny>
+-> (107) F_Do> = -g*mD*Ny>
+
+   (108) F_Eo> = -mE*g*ny>
+-> (109) F_Eo> = -g*mE*Ny>
+
+   (110) M_DE_DH> = Cross(p_DH_Do>,F_Do>) + Cross(p_DH_Eo>,F_Eo>)+ THRx*dx> + THRy*dy> + THRz*dz>
+-> (111) M_DE_DH> = THRx*Dx> + THRy*Dy> + THRz*Dz> + 0.01010618*g*(mD*(5.539658
+         *sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.539658*sin(
+         q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(q1)*sin(q4)
+         *cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*
+         cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin
+         (q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))
+         ))*Nx> - 0.03210112*g*(mD*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-
+         cos(q1)*cos(q2))+2*mE*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(
+         q1)*cos(q2))+1.05*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)
+         +1.772113*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.
+         888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(
+         q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))))*Nz>
+
+   (112) M_E_EK> = Cross(p_EK_Eo>, F_Eo>) + TKRz*ez>
+-> (113) M_E_EK> = TKRz*Ez> + 0.01061148*g*mE*(sin(q1)*sin(q4)*cos(q3)+5.539658
+         *sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin
+         (q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin(q3)*sin(q4)*cos(
+         q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))*Nx> - 0.033706
+         18*g*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin
+         (q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)
+         *(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-
+         sin(q2)*sin(q3)*sin(q4)))*Nz>
+
+   (114) % Momentum Principles
+   (115) Dt_L_D_N> = Dt(L_D_N>, N) %transport theorem
+-> (116) Dt_L_D_N> = -0.2*mD*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'+(
+         q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(q3)*q2'*q3'-sin
+         (q3)*q2''-cos(q2)*cos(q3)*q1'')*Dx> + 0.2*mD*((sin(q3)*q2'+cos(q2)*cos
+         (q3)*q1')^2+(cos(q3)*q2'-sin(q3)*cos(q2)*q1')^2)*Dy> - 0.2*mD*(sin(q2)
+         *sin(q3)*q1'*q2'+(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')+
+         cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*
+         q1'')*Dz>
+
+   (117) Dt_L_E_N> = Dt(L_E_N>, N) %transport theorem
+-> (118) Dt_L_E_N> = -0.21*mE*(1.904762*sin(q2)*cos(q3)*q1'*q2'+1.904762*sin(
+         q3)*cos(q2)*q1'*q3'-1.904762*cos(q3)*q2'*q3'-(q3'+sin(q2)*q1')*(1.904
+         762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')
+         -cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-1.904762*sin(q3)*q2''-1.9
+         04762*cos(q2)*cos(q3)*q1'')*Dx> + 0.21*mE*(1.904762*(sin(q3)*q2'+cos(
+         q2)*cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*(1.904762*sin(q3)
+         *cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1')))*Dy> + 0.21*mE*(1.904762*sin(q3)*q2'
+         *q3'+1.904762*cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*(cos(q3)*q2'-sin(q3)
+         *cos(q2)*q1')+1.904762*sin(q3)*cos(q2)*q1''-1.904762*sin(q2)*sin(q3)*
+         q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(q3'+sin(q2)*q1')*(sin(
+         q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(
+         cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-
+         1.904762*cos(q3)*q2''-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(
+         q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(
+         q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))*Dz> - 0.21*mE*(sin(q2)*cos(q3)*q1'*
+         q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''-cos(q2)*
+         cos(q3)*q1'')*Ex> + 0.21*mE*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2*
+         Ey>
+
+   (119) Dt_H_D_Do_N> = Dt(H_D_Do_N>, N) %transport theorem
+-> (120) Dt_H_D_Do_N> = (IDzz*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*
+         q1')+IDxx*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(
+         q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')-IDyy*(q3'+sin(q2)*q1')*(sin(
+         q3)*q2'+cos(q2)*cos(q3)*q1'))*Dx> + (IDxx*(sin(q3)*q2'+cos(q2)*cos(q3)
+         *q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')+IDyy*(cos(q2)*q1'*q2'+q3''+sin
+         (q2)*q1'')-IDzz*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q3)*q2'-sin(q3)
+         *cos(q2)*q1'))*Dy> + (IDyy*(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1')-IDxx*(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-IDzz
+         *(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-sin(
+         q3)*q2''-cos(q2)*cos(q3)*q1''))*Dz>
+
+   (121) Dt_H_E_Eo_N> = Dt(H_E_Eo_N>, N) %transport theorem
+-> (122) Dt_H_E_Eo_N> = (IEzz*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(
+         q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-IEyy*(q4'+
+         sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-IExx*(sin(q4)*q4'*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1')-cos(q4)*q4'*(q3'+sin(q2)*q1')-sin(q4)*(cos(q2)*q1'*
+         q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-
+         sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')))*Ex> +
+         (IExx*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')
+         +cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(cos(q4)*(cos(q2)*q1'
+         *q2'+q3''+sin(q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*(cos
+         (q3)*q2'-sin(q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)
+         *q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))-
+         IEzz*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')+
+         cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))*Ey> + (IEyy*(sin(q4)*(q3'+
+         sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+
+         sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-IExx*(sin(q4)*
+         (q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*
+         (q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-IEzz*(sin
+         (q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(
+         q3)*q2''-cos(q2)*cos(q3)*q1''))*Ez>
+
+   (123) Zero1> = Dt_H_E_Eo_N> - M_E_EK> + Cross(p_EK_Eo>, Dt_L_E_N>)
+-> (124) Zero1> = (IEzz*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin
+         (q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-IEyy*(q4'+sin(q3)
+         *q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1'))-IExx*(sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1')-cos(q4)*q4'*(q3'+sin(q2)*q1')-sin(q4)*(cos(q2)*q1'*q2'+q3''+
+         sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*
+         q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))-0.0441*mE*(1.9
+         04762*sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1')+1.904762*sin(q3)*cos(q2)*q1''-1.9047
+         62*sin(q2)*sin(q3)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(q3'
+         +sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(
+         q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1'))-1.904762*cos(q3)*q2''-sin(q4)*(cos(q2)*q1'*q2'+q3''+
+         sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*
+         q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')))*Ex> + (IExx*(
+         q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')+cos(
+         q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(cos(q4)*(cos(q2)*q1'*q2'+
+         q3''+sin(q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''
+         -sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))-IEzz*(
+         q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')+cos(
+         q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))*Ey> + (IEyy*(sin(q4)*(q3'+sin(
+         q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(
+         q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+0.0441*mE*(sin(q4)
+         *(1.904762*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*
+         cos(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(
+         q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))-cos(
+         q4)*(1.904762*sin(q2)*cos(q3)*q1'*q2'+1.904762*sin(q3)*cos(q2)*q1'*q3'
+         -1.904762*cos(q3)*q2'*q3'-(q3'+sin(q2)*q1')*(1.904762*sin(q3)*cos(q2)*
+         q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1'))-1.904762*sin(q3)*q2''-1.904762*cos(q2)*cos(
+         q3)*q1''))-TKRz-IExx*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1'))-IEzz*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*
+         q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''-cos(q2)*cos(q3)*q1'')-0.0441
+         *mE*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-
+         q4''-sin(q3)*q2''-cos(q2)*cos(q3)*q1''))*Ez> - 0.01061148*g*mE*(sin(
+         q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*
+         (cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18
+         .97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(
+         q3)*sin(q4)))*Nx> + 0.03370618*g*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*
+         sin(q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(
+         q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))
+         -cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))*Nz>
+
+   (125) Zero2> = Dt_H_D_Do_N> - M_DE_DH> + Cross(p_DH_Eo>, Dt_L_E_N>) + Dt_H_E_Eo_N> + Cross(p_DH_Do>, Dt_L_D_N>)
+-> (126) Zero2> = (IDzz*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')+ID
+         xx*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(
+         q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')+0.04*mD*(sin(q2)*sin(q3)*q1'*q2'+(
+         q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')+cos(q3)*q2''-sin(
+         q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')-THRx-IDyy*(
+         q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-0.084*mE*(1.904762*
+         sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1')+1.904762*sin(q3)*cos(q2)*q1''-1.904762*sin(
+         q2)*sin(q3)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(q3'+sin(
+         q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(q2)*
+         cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*
+         cos(q2)*q1'))-1.904762*cos(q3)*q2''-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(
+         q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*
+         q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')))*Dx> + (IDxx*(sin(
+         q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')+IDyy*(
+         cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-THRy-IDzz*(sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*Dy> + (IDyy*(q3'+sin(q2)*
+         q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')+IEyy*(sin(q4)*(q3'+sin(q2)*q1')
+         +cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')
+         -sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+0.0441*mE*sin(q4)*(1.9047
+         62*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*cos(q2)*
+         q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+
+         sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))+0.084*mE*(2.
+         429762*cos(q3)*q2'*q3'+(q3'+sin(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'
+         -1.904762*cos(q3)*q2'-2*cos(q3)*cos(q4)*q2'-sin(q4)*(q3'+sin(q2)*q1'))
+         +2.429762*sin(q3)*q2''+2.429762*cos(q2)*cos(q3)*q1'')+0.0441*mE*cos(
+         q4)*(3.809524*cos(q3)*q2'*q3'+(q3'+sin(q2)*q1')*(3.809524*sin(q3)*cos(
+         q2)*q1'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)
+         *q1'))+3.809524*sin(q3)*q2''+3.809524*cos(q2)*cos(q3)*q1'')-THRz-0.084
+         *mE*sin(q4)*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-IDxx*(q3'+sin(q2)*
+         q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-IExx*(sin(q4)*(q3'+sin(q2)*q1')
+         +cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')
+         -sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-0.0441*mE*(4.628118*sin(
+         q2)*cos(q3)*q1'*q2'+4.628118*sin(q3)*cos(q2)*q1'*q3'-q4'')-0.084*mE*
+         cos(q4)*(2*sin(q2)*cos(q3)*q1'*q2'+2*sin(q3)*cos(q2)*q1'*q3'-q4'')-ID
+         zz*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-
+         sin(q3)*q2''-cos(q2)*cos(q3)*q1'')-IEzz*(sin(q2)*cos(q3)*q1'*q2'+sin(
+         q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''-cos(q2)*cos(q3)*
+         q1'')-0.04*mD*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'+(q3'+
+         sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(q3)*q2'*q3'-sin(q3)
+         *q2''-cos(q2)*cos(q3)*q1''))*Dz> + (IEzz*(q4'+sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1'))-IEyy*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin
+         (q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-IExx*(sin(q4)*q4'
+         *(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(q4)*q4'*(q3'+sin(q2)*q1')-sin(
+         q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*
+         q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(
+         q2)*q1''))-0.0441*mE*(1.904762*sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(
+         q3)*q1'*q3'+sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')+1.904762*sin
+         (q3)*cos(q2)*q1''-1.904762*sin(q2)*sin(q3)*q1'*q2'-cos(q4)*q4'*(q3'+
+         sin(q2)*q1')-1.904762*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*
+         q1')-(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-
+         sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-1.904762*cos(q3)*q2''-sin(
+         q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*
+         q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(
+         q2)*q1'')))*Ex> + (IExx*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)
+         *(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(
+         cos(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*
+         q1')-cos(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*
+         sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-
+         sin(q3)*cos(q2)*q1''))-IEzz*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin
+         (q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))*Ey>
+         - 0.01010618*g*(mD*(5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*
+         cos(q2))+2*mE*(5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(
+         q2))+1.05*mE*(sin(q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)
+         +5.539658*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*
+         sin(q2)*cos(q4)-18.97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(
+         q4)-sin(q2)*sin(q3)*sin(q4))))*Nx> + 0.03210112*g*(mD*(1.772113*sin(
+         q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(q2)+
+         5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(q2)*
+         cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+5.88
+         8667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)
+         *sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))))*
+         Nz>
+
+   (127) % Dot Products
+   (128) Zero[1] = Dot(Zero1>, ez>)
+-> (129) Zero[1] = 0.001703203*g*mE*(sin(q3)*(sin(q1)+5.539658*cos(q1))+cos(q3)
+         *(18.97239*cos(q2)+sin(q2)*(5.539658*sin(q1)-cos(q1))))*(1.772113*sin(
+         q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+
+         5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin
+         (q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)
+         )) + IEyy*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1')) + 0.0441*mE*(sin(q4)*(1.904762*(sin(q3)*q2'+cos(q2)*cos(q3)*
+         q1')^2-(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'
+         -1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1')))-cos(q4)*(1.904762*sin(q2)*cos(q3)*q1'*q2'+1.90
+         4762*sin(q3)*cos(q2)*q1'*q3'-1.904762*cos(q3)*q2'*q3'-(q3'+sin(q2)*q1'
+         )*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(
+         q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-1.904762*sin(q3)*
+         q2''-1.904762*cos(q2)*cos(q3)*q1'')) - TKRz - 0.001703203*g*mE*(sin(
+         q3)*(sin(q1)+5.888667*cos(q1))-cos(q3)*(1.772113*cos(q2)-sin(q2)*(5.8
+         88667*sin(q1)-cos(q1))))*(sin(q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos
+         (q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)
+         )-18.97239*sin(q2)*cos(q4)-18.97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(
+         cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))) - IExx*(sin(q4)*(q3'+sin(q2)
+         *q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)
+         *q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) - IEzz*(sin(q2)*cos(
+         q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''-
+         cos(q2)*cos(q3)*q1'') - 0.0441*mE*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos
+         (q2)*q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''-cos(q2)*cos(q3)*q1'')
+
+   (130) Zero[2] = Dot(Zero2>, dx>)
+-> (131) Zero[2] = 0.001622098*g*(cos(q3)*(sin(q1)+5.539658*cos(q1))-sin(q3)*(
+         18.97239*cos(q2)+sin(q2)*(5.539658*sin(q1)-cos(q1))))*(mD*(1.772113*
+         sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(
+         q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(
+         q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+
+         5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin
+         (q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)
+         ))) + IDzz*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1') + IEzz*
+         (q3'+sin(q2)*q1')*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1') + IDxx*(sin(
+         q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*
+         q3'-sin(q3)*cos(q2)*q1'') + 0.04*mD*(sin(q2)*sin(q3)*q1'*q2'+(q3'+sin(
+         q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')+cos(q3)*q2''-sin(q3)*q2'*
+         q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'') - THRx - 0.001622098
+         *g*(cos(q3)*(sin(q1)+5.888667*cos(q1))+sin(q3)*(1.772113*cos(q2)-sin(
+         q2)*(5.888667*sin(q1)-cos(q1))))*(mD*(5.539658*sin(q1)*cos(q2)-18.972
+         39*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.539658*sin(q1)*cos(q2)-18.97239*
+         sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(q1)*sin(q4)*cos(q3)+5.539658*sin
+         (q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)
+         *sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin(q3)*sin(q4)*cos(q2)-
+         cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))) - IDyy*(q3'+sin(
+         q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1') - sin(q4)*(IExx*(q4'+sin(
+         q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(
+         q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(cos(q4)*(cos(q2)*q1'*q2'+q3''+sin(
+         q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)
+         *q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))) - 0.084*mE*(
+         1.904762*sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*
+         (cos(q3)*q2'-sin(q3)*cos(q2)*q1')+1.904762*sin(q3)*cos(q2)*q1''-1.904
+         762*sin(q2)*sin(q3)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(
+         q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+
+         cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1'))-1.904762*cos(q3)*q2''-sin(q4)*(cos(q2)*q1'*q2'+
+         q3''+sin(q2)*q1'')-2*cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin
+         (q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')) - 0.0441*
+         cos(q4)*(22.67574*IEyy*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*
+         (q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+22.67574*
+         IExx*(sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(q4)*q4'*(q3'+
+         sin(q2)*q1')-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(
+         q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*
+         q3'-sin(q3)*cos(q2)*q1''))+mE*(sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1')-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(q3'+sin(q2)*q1')*(sin
+         (q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(
+         cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-
+         sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*
+         q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*
+         cos(q2)*q1'')))
+
+   (132) Zero[3] = Dot(Zero2>, dy>)
+-> (133) Zero[3] = 0.001622098*g*(1.772113*sin(q2)+cos(q2)*(5.888667*sin(q1)-
+         cos(q1)))*(mD*(5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(
+         q2))+2*mE*(5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+
+         1.05*mE*(sin(q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.5
+         39658*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(
+         q2)*cos(q4)-18.97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-
+         sin(q2)*sin(q3)*sin(q4)))) + 0.001622098*g*(18.97239*sin(q2)-cos(q2)*(
+         5.539658*sin(q1)-cos(q1)))*(mD*(1.772113*sin(q2)+5.888667*sin(q1)*cos(
+         q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-
+         cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos
+         (q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)
+         +5.888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(
+         cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))) + IDxx*(sin(q3)*q2'+cos(q2)
+         *cos(q3)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1') + IDyy*(cos(q2)*q1'*
+         q2'+q3''+sin(q2)*q1'') + cos(q4)*(IExx*(q4'+sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1'))+IEyy*(cos(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-sin(q4)*
+         q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-
+         sin(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*
+         cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))) - THRy - IDzz*(sin(q3)*q2'+cos
+         (q2)*cos(q3)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1') - IEzz*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1')*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1') - 0.04
+         41*sin(q4)*(22.67574*IEyy*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(
+         q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+22.6
+         7574*IExx*(sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(q4)*q4'*(
+         q3'+sin(q2)*q1')-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(
+         sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*
+         q1'*q3'-sin(q3)*cos(q2)*q1''))+mE*(1.904762*sin(q3)*q2'*q3'+1.904762*
+         cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')+
+         1.904762*sin(q3)*cos(q2)*q1''-1.904762*sin(q2)*sin(q3)*q1'*q2'-cos(q4)
+         *q4'*(q3'+sin(q2)*q1')-1.904762*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)
+         *cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(
+         q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-1.904762*cos(q3)*
+         q2''-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(
+         q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(
+         q3)*cos(q2)*q1'')))
+
+   (134) Zero[4] = Dot(Zero2>, dz>)
+-> (135) Zero[4] = 0.001622098*g*(sin(q3)*(sin(q1)+5.539658*cos(q1))+cos(q3)*(
+         18.97239*cos(q2)+sin(q2)*(5.539658*sin(q1)-cos(q1))))*(mD*(1.772113*
+         sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(
+         q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(
+         q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+
+         5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin
+         (q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)
+         ))) + IDyy*(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1') + IEyy*
+         (sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*
+         (cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))
+         + 0.0441*mE*sin(q4)*(1.904762*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-(cos
+         (q3)*q2'-sin(q3)*cos(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*
+         cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos
+         (q2)*q1'))) + 0.084*mE*(2.429762*cos(q3)*q2'*q3'+(q3'+sin(q2)*q1')*(
+         1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-2*cos(q3)*cos(q4)*
+         q2'-sin(q4)*(q3'+sin(q2)*q1'))+2.429762*sin(q3)*q2''+2.429762*cos(q2)*
+         cos(q3)*q1'') + 0.0441*mE*cos(q4)*(3.809524*cos(q3)*q2'*q3'+(q3'+sin(
+         q2)*q1')*(3.809524*sin(q3)*cos(q2)*q1'-sin(q4)*(q3'+sin(q2)*q1')-cos(
+         q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+3.809524*sin(q3)*q2''+3.809524*
+         cos(q2)*cos(q3)*q1'') - THRz - 0.001622098*g*(sin(q3)*(sin(q1)+5.8886
+         67*cos(q1))-cos(q3)*(1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(
+         q1))))*(mD*(5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))
+         +2*mE*(5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05
+         *mE*(sin(q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658
+         *sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*
+         cos(q4)-18.97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(
+         q2)*sin(q3)*sin(q4)))) - 0.084*mE*sin(q4)*(q4'+sin(q3)*q2'+cos(q2)*cos
+         (q3)*q1')^2 - IDxx*(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')
+         - IExx*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)
+         *q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)
+         *q1')) - 0.0441*mE*(4.628118*sin(q2)*cos(q3)*q1'*q2'+4.628118*sin(q3)*
+         cos(q2)*q1'*q3'-q4'') - 0.084*mE*cos(q4)*(2*sin(q2)*cos(q3)*q1'*q2'+2*
+         sin(q3)*cos(q2)*q1'*q3'-q4'') - IDzz*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*
+         cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-sin(q3)*q2''-cos(q2)*cos(q3)*q1'') - 
+         IEzz*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-
+         q4''-sin(q3)*q2''-cos(q2)*cos(q3)*q1'') - 0.04*mD*(sin(q2)*cos(q3)*q1'
+         *q2'+sin(q3)*cos(q2)*q1'*q3'+(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*
+         cos(q2)*q1')-cos(q3)*q2'*q3'-sin(q3)*q2''-cos(q2)*cos(q3)*q1'')
+
+   (136) % Calculate total mechanical energy
+   (137) KE = 0.5*mD*Dot(v_Do_N>, v_Do_N>) + 0.5*mE*Dot(v_Eo_N>, v_Eo_N>) +&
+         0.5*Dot(w_D_N>,Dot(I_D_Do>>,w_D_N>)) + 0.5*Dot(w_E_N>,Dot(I_E_Eo>>,w_E_N>))
+-> (138) KE = 0.5*IDyy*(q3'+sin(q2)*q1')^2 + 0.5*IDzz*(sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')^2 + 0.5*IDxx*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')^2 + 0.5*IEzz*(
+         q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2 + 0.5*IExx*(sin(q4)*(q3'+sin(
+         q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))^2 + 0.02*mD*((sin(
+         q3)*q2'+cos(q2)*cos(q3)*q1')^2+(cos(q3)*q2'-sin(q3)*cos(q2)*q1')^2) +
+         0.5*IEyy*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1'))^2 + 0.02205*mE*((q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2+3.6
+         28118*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2+3.809524*cos(q4)*(sin(q3)*
+         q2'+cos(q2)*cos(q3)*q1')*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')+(1.904
+         762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')
+         -cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))^2)
+
+   (139) PE = mD*g*Dot(p_DH_Do>, ny>) + mE*g*Dot(p_DH_Eo>, ny>)
+-> (140) PE = 0.0005661274*g*(mD*(sin(q2)-348.2398*cos(q1)*cos(q2)-59.43821*sin
+         (q1)*cos(q2))+1.05*mE*(1.904762*sin(q2)+sin(q2)*cos(q4)+sin(q3)*sin(
+         q4)*cos(q2)+348.2398*sin(q1)*sin(q4)*cos(q3)-663.314*cos(q1)*cos(q2)-
+         113.2156*sin(q1)*cos(q2)-59.43821*sin(q4)*cos(q1)*cos(q3)-348.2398*cos
+         (q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-59.43821*sin(q1)*(cos(
+         q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))))
+
+   (141) TE = KE + PE
+-> (142) TE = PE + KE
+
+   (143) %% BJs Code %%
+   (144) % INVERSE DYNAMIC EQUATIONS
+   (145) Unknownsi=[TKRz,THRy,THRx,THRz]
+-> (146) Unknownsi = [TKRz, THRy, THRx, THRz]
+
+   (147) Amati=Coef(Zero,Unknownsi)
+-> (148) Amati = [-1, 0, 0, 0; 0, 0, -1, 0; 0, -1, 0, 0; 0, 0, 0, -1]
+
+   (149) bveci=-Exclude(Zero,Unknownsi)
+-> (150) bveci[1] = 0.001703203*g*mE*(sin(q3)*(sin(q1)+5.888667*cos(q1))-cos(
+         q3)*(1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(q1))))*(sin(q1)*
+         sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos
+         (q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.972
+         39*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*
+         sin(q4))) + IExx*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1')) + IEzz*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*
+         q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''-cos(q2)*cos(q3)*q1'') + 0.0441*
+         mE*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-
+         q4''-sin(q3)*q2''-cos(q2)*cos(q3)*q1'') - 0.001703203*g*mE*(sin(q3)*(
+         sin(q1)+5.539658*cos(q1))+cos(q3)*(18.97239*cos(q2)+sin(q2)*(5.539658*
+         sin(q1)-cos(q1))))*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+
+         1.772113*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.8
+         88667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(
+         q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))) - IEyy*(sin(q4)*(q3'+sin(q2)*q1'
+         )+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1'
+         )-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) - 0.0441*mE*(sin(q4)*(1.
+         904762*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(
+         q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))-cos(q4)*(
+         1.904762*sin(q2)*cos(q3)*q1'*q2'+1.904762*sin(q3)*cos(q2)*q1'*q3'-1.9
+         04762*cos(q3)*q2'*q3'-(q3'+sin(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-
+         1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1'))-1.904762*sin(q3)*q2''-1.904762*cos(q2)*cos(q3)*
+         q1''))
+
+-> (151) bveci[2] = 0.001622098*g*(cos(q3)*(sin(q1)+5.888667*cos(q1))+sin(q3)*(
+         1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(q1))))*(mD*(5.539658*
+         sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.539658*sin(
+         q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(q1)*sin(q4)
+         *cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*
+         cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin
+         (q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))
+         )) + IDyy*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1') + sin(
+         q4)*(IExx*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*
+         q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(cos(q4)*(cos(q2)
+         *q1'*q2'+q3''+sin(q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*
+         (cos(q3)*q2'-sin(q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos
+         (q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''
+         ))) + 0.084*mE*(1.904762*sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(q3)*q1'*
+         q3'+sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')+1.904762*sin(q3)*cos
+         (q2)*q1''-1.904762*sin(q2)*sin(q3)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*
+         q1')-1.904762*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'
+         +sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1'))-1.904762*cos(q3)*q2''-sin(q4)*(cos(
+         q2)*q1'*q2'+q3''+sin(q2)*q1'')-2*cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(
+         q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')
+         ) + 0.0441*cos(q4)*(22.67574*IEyy*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1'
+         )*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')
+         )+22.67574*IExx*(sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(q4)
+         *q4'*(q3'+sin(q2)*q1')-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos
+         (q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos
+         (q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))+mE*(sin(q4)*q4'*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1')-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(q3'+sin(q2)*
+         q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(
+         q2)*q1'))-sin(q4)*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)
+         *sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-
+         sin(q3)*cos(q2)*q1''))) - 0.001622098*g*(cos(q3)*(sin(q1)+5.539658*cos
+         (q1))-sin(q3)*(18.97239*cos(q2)+sin(q2)*(5.539658*sin(q1)-cos(q1))))*(
+         mD*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+2*mE*(
+         1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+1.05*mE*(
+         1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*sin(
+         q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)
+         *cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin
+         (q3)*sin(q4)))) - IDzz*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*
+         q1') - IEzz*(q3'+sin(q2)*q1')*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1') -
+         IDxx*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos
+         (q3)*q1'*q3'-sin(q3)*cos(q2)*q1'') - 0.04*mD*(sin(q2)*sin(q3)*q1'*q2'+
+         (q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')+cos(q3)*q2''-sin(
+         q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1'')
+
+-> (152) bveci[3] = IDzz*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q3)*q2'-sin(q3)
+         *cos(q2)*q1') + IEzz*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*(q4'+sin(q3)*
+         q2'+cos(q2)*cos(q3)*q1') + 0.0441*sin(q4)*(22.67574*IEyy*(q4'+sin(q3)*
+         q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1'))+22.67574*IExx*(sin(q4)*q4'*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1')-cos(q4)*q4'*(q3'+sin(q2)*q1')-sin(q4)*(cos(q2)*q1'*
+         q2'+q3''+sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-
+         sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))+mE*(1.
+         904762*sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1')+1.904762*sin(q3)*cos(q2)*q1''-1.9047
+         62*sin(q2)*sin(q3)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.904762*(q3'
+         +sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-(q4'+sin(q3)*q2'+cos(
+         q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1'))-1.904762*cos(q3)*q2''-sin(q4)*(cos(q2)*q1'*q2'+q3''+
+         sin(q2)*q1'')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'+cos(q3)*q2''-sin(q3)*
+         q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*q1''))) - 0.001622098*
+         g*(1.772113*sin(q2)+cos(q2)*(5.888667*sin(q1)-cos(q1)))*(mD*(5.539658*
+         sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.539658*sin(
+         q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(q1)*sin(q4)
+         *cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*
+         cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin
+         (q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))
+         )) - 0.001622098*g*(18.97239*sin(q2)-cos(q2)*(5.539658*sin(q1)-cos(q1)
+         ))*(mD*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+2*
+         mE*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+1.05*
+         mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*
+         sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos
+         (q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)
+         *sin(q3)*sin(q4)))) - IDxx*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q3)*
+         q2'-sin(q3)*cos(q2)*q1') - IDyy*(cos(q2)*q1'*q2'+q3''+sin(q2)*q1'') -
+         cos(q4)*(IExx*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(
+         q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(cos(q4)*(cos
+         (q2)*q1'*q2'+q3''+sin(q2)*q1'')-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*
+         q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'
+         +cos(q3)*q2''-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'-sin(q3)*cos(q2)*
+         q1'')))
+
+-> (153) bveci[4] = 0.001622098*g*(sin(q3)*(sin(q1)+5.888667*cos(q1))-cos(q3)*(
+         1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(q1))))*(mD*(5.539658*
+         sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.539658*sin(
+         q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(q1)*sin(q4)
+         *cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*
+         cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin
+         (q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))
+         )) + 0.084*mE*sin(q4)*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2 + IDxx*(
+         q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1') + IExx*(sin(q4)*(
+         q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(
+         q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) + 0.0441*
+         mE*(4.628118*sin(q2)*cos(q3)*q1'*q2'+4.628118*sin(q3)*cos(q2)*q1'*q3'-
+         q4'') + 0.084*mE*cos(q4)*(2*sin(q2)*cos(q3)*q1'*q2'+2*sin(q3)*cos(q2)*
+         q1'*q3'-q4'') + IDzz*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-
+         cos(q3)*q2'*q3'-sin(q3)*q2''-cos(q2)*cos(q3)*q1'') + IEzz*(sin(q2)*cos
+         (q3)*q1'*q2'+sin(q3)*cos(q2)*q1'*q3'-cos(q3)*q2'*q3'-q4''-sin(q3)*q2''
+         -cos(q2)*cos(q3)*q1'') + 0.04*mD*(sin(q2)*cos(q3)*q1'*q2'+sin(q3)*cos(
+         q2)*q1'*q3'+(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-cos(
+         q3)*q2'*q3'-sin(q3)*q2''-cos(q2)*cos(q3)*q1'') - 0.001622098*g*(sin(
+         q3)*(sin(q1)+5.539658*cos(q1))+cos(q3)*(18.97239*cos(q2)+sin(q2)*(5.5
+         39658*sin(q1)-cos(q1))))*(mD*(1.772113*sin(q2)+5.888667*sin(q1)*cos(
+         q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-
+         cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos
+         (q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)
+         +5.888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(
+         cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))) - IDyy*(q3'+sin(q2)*q1')*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1') - IEyy*(sin(q4)*(q3'+sin(q2)*q1')+cos
+         (q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin
+         (q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) - 0.0441*mE*sin(q4)*(1.904762*
+         (sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*
+         (1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(
+         q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))) - 0.084*mE*(2.42
+         9762*cos(q3)*q2'*q3'+(q3'+sin(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-
+         1.904762*cos(q3)*q2'-2*cos(q3)*cos(q4)*q2'-sin(q4)*(q3'+sin(q2)*q1'))+
+         2.429762*sin(q3)*q2''+2.429762*cos(q2)*cos(q3)*q1'') - 0.0441*mE*cos(
+         q4)*(3.809524*cos(q3)*q2'*q3'+(q3'+sin(q2)*q1')*(3.809524*sin(q3)*cos(
+         q2)*q1'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)
+         *q1'))+3.809524*sin(q3)*q2''+3.809524*cos(q2)*cos(q3)*q1'')
+
+   (154) % FORWARD DYNAMIC EQUATIONS
+   (155) Unknownsf=[q1'',q2'',q3'',q4'']
+-> (156) Unknownsf = [q1'', q2'', q3'', q4'']
+
+   (157) Amatf=Coef(Zero,Unknownsf)
+-> (158) Amatf[1,1] = 0.0441*cos(q2)*cos(q3)*(mE+22.67574*IEzz+1.904762*mE*cos(
+         q4))
+-> (159) Amatf[1,2] = 0.0441*sin(q3)*(mE+22.67574*IEzz+1.904762*mE*cos(q4))
+-> (160) Amatf[1,3] = 0
+-> (161) Amatf[1,4] = IEzz + 0.0441*mE
+-> (162) Amatf[2,1] = 0.0441*(mE+22.67574*IExx)*cos(q4)*(sin(q2)*sin(q4)-sin(
+         q3)*cos(q2)*cos(q4)) + 0.084*mE*(sin(q2)*sin(q4)-1.904762*sin(q3)*cos(
+         q2)-2*sin(q3)*cos(q2)*cos(q4)) - IDxx*sin(q3)*cos(q2) - 0.04*mD*sin(
+         q3)*cos(q2) - IEyy*sin(q4)*(sin(q2)*cos(q4)+sin(q3)*sin(q4)*cos(q2))
+
+-> (163) Amatf[2,2] = 0.04*cos(q3)*(mD+5.1025*mE+25*IDxx+25*IExx+4.2*mE*cos(q4)
+         +1.1025*(22.67574*IEyy-22.67574*IExx-mE)*sin(q4)^2)
+
+-> (164) Amatf[2,3] = -0.0441*sin(q4)*(22.67574*IEyy*cos(q4)-1.904762*mE-(mE+
+         22.67574*IExx)*cos(q4))
+-> (165) Amatf[2,4] = 0
+-> (166) Amatf[3,1] = IDyy*sin(q2) + IEyy*cos(q4)*(sin(q2)*cos(q4)+sin(q3)*sin(
+         q4)*cos(q2)) + 0.0441*sin(q4)*(22.67574*IExx*(sin(q2)*sin(q4)-sin(q3)*
+         cos(q2)*cos(q4))+mE*(sin(q2)*sin(q4)-1.904762*sin(q3)*cos(q2)-sin(q3)*
+         cos(q2)*cos(q4)))
+
+-> (167) Amatf[3,2] = -0.0441*sin(q4)*cos(q3)*(22.67574*IEyy*cos(q4)-22.67574*
+         IExx*cos(q4)-mE*(1.904762+cos(q4)))
+
+-> (168) Amatf[3,3] = IDyy + IEyy - 0.0441*(22.67574*IEyy-22.67574*IExx-mE)*sin
+         (q4)^2
+-> (169) Amatf[3,4] = 0
+-> (170) Amatf[4,1] = 0.04*cos(q2)*cos(q3)*(mD+5.1025*mE+25*IDzz+25*IEzz+4.2*
+         mE*cos(q4))
+-> (171) Amatf[4,2] = 0.04*sin(q3)*(mD+5.1025*mE+25*IDzz+25*IEzz+4.2*mE*cos(q4)
+         )
+-> (172) Amatf[4,3] = 0
+-> (173) Amatf[4,4] = IEzz + 0.0441*mE + 0.084*mE*cos(q4)
+
+   (174) bvecf=-Exclude(Zero,Unknownsf)
+-> (175) bvecf[1] = TKRz + 0.001703203*g*mE*(sin(q3)*(sin(q1)+5.888667*cos(q1))
+         -cos(q3)*(1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(q1))))*(sin(
+         q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*
+         (cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18
+         .97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(
+         q3)*sin(q4))) + IExx*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1')) - 0.001703203*g*mE*(sin(q3)*(sin(q1)+5.539658*
+         cos(q1))+cos(q3)*(18.97239*cos(q2)+sin(q2)*(5.539658*sin(q1)-cos(q1)))
+         )*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*
+         sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos
+         (q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)
+         *sin(q3)*sin(q4))) - IEzz*(cos(q3)*q2'*q3'-sin(q2)*cos(q3)*q1'*q2'-sin
+         (q3)*cos(q2)*q1'*q3') - 0.0441*mE*(cos(q3)*q2'*q3'-sin(q2)*cos(q3)*q1'
+         *q2'-sin(q3)*cos(q2)*q1'*q3') - IEyy*(sin(q4)*(q3'+sin(q2)*q1')+cos(
+         q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(
+         q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) - 0.0441*mE*(sin(q4)*(1.904762*
+         (sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*
+         (1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(
+         q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))-cos(q4)*(1.904762
+         *sin(q2)*cos(q3)*q1'*q2'+1.904762*sin(q3)*cos(q2)*q1'*q3'-1.904762*cos
+         (q3)*q2'*q3'-(q3'+sin(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*
+         cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos
+         (q2)*q1'))))
+
+-> (176) bvecf[2] = THRx + 0.001622098*g*(cos(q3)*(sin(q1)+5.888667*cos(q1))+
+         sin(q3)*(1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(q1))))*(mD*(
+         5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.53
+         9658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(
+         q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*
+         (cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18
+         .97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(
+         q3)*sin(q4)))) + IDyy*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*
+         q1') + 0.04*mD*(sin(q3)*q2'*q3'+cos(q2)*cos(q3)*q1'*q3'-sin(q2)*sin(
+         q3)*q1'*q2'-(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')) + sin
+         (q4)*(IExx*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)
+         *q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+IEyy*(cos(q2)*cos(q4)
+         *q1'*q2'-sin(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*q4'*(cos(q3)*q2'-sin(
+         q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(
+         q2)*cos(q3)*q1'*q3'))) + 0.084*mE*(1.904762*sin(q3)*q2'*q3'+1.904762*
+         cos(q2)*cos(q3)*q1'*q3'+sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-
+         1.904762*sin(q2)*sin(q3)*q1'*q2'-sin(q4)*cos(q2)*q1'*q2'-cos(q4)*q4'*(
+         q3'+sin(q2)*q1')-1.904762*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(
+         q3)*q1')-2*cos(q4)*(sin(q2)*sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(q2)*
+         cos(q3)*q1'*q3')-(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+
+         sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))) + 0.0441*cos(
+         q4)*(22.67574*IEyy*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'
+         +sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))+22.67574*IExx
+         *(sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-sin(q4)*cos(q2)*q1'*
+         q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'-sin
+         (q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3'))+mE*(sin(q4)*q4'*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1')-sin(q4)*cos(q2)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*
+         q1')-1.904762*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-cos(
+         q4)*(sin(q2)*sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3')-
+         (q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(
+         q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')))) - 0.001622098*g*(cos(q3)*(sin
+         (q1)+5.539658*cos(q1))-sin(q3)*(18.97239*cos(q2)+sin(q2)*(5.539658*sin
+         (q1)-cos(q1))))*(mD*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)
+         *cos(q2))+2*mE*(1.772113*sin(q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(
+         q2))+1.05*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.7721
+         13*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)*cos(q3)+5.888667*
+         sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos
+         (q4)-sin(q2)*sin(q3)*sin(q4)))) - IDzz*(q3'+sin(q2)*q1')*(sin(q3)*q2'+
+         cos(q2)*cos(q3)*q1') - IEzz*(q3'+sin(q2)*q1')*(q4'+sin(q3)*q2'+cos(q2)
+         *cos(q3)*q1') - IDxx*(sin(q2)*sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(q2)*
+         cos(q3)*q1'*q3')
+
+-> (177) bvecf[3] = THRy + IDzz*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1') + IEzz*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*(q4'+sin
+         (q3)*q2'+cos(q2)*cos(q3)*q1') + 0.0441*sin(q4)*(22.67574*IEyy*(q4'+sin
+         (q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(
+         q3)*q2'-sin(q3)*cos(q2)*q1'))+22.67574*IExx*(sin(q4)*q4'*(cos(q3)*q2'-
+         sin(q3)*cos(q2)*q1')-sin(q4)*cos(q2)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*
+         q1')-cos(q4)*(sin(q2)*sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*
+         q1'*q3'))+mE*(1.904762*sin(q3)*q2'*q3'+1.904762*cos(q2)*cos(q3)*q1'*
+         q3'+sin(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-1.904762*sin(q2)*sin
+         (q3)*q1'*q2'-sin(q4)*cos(q2)*q1'*q2'-cos(q4)*q4'*(q3'+sin(q2)*q1')-1.
+         904762*(q3'+sin(q2)*q1')*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')-cos(q4)*(
+         sin(q2)*sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3')-(q4'+
+         sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(
+         cos(q3)*q2'-sin(q3)*cos(q2)*q1')))) - 0.001622098*g*(1.772113*sin(q2)+
+         cos(q2)*(5.888667*sin(q1)-cos(q1)))*(mD*(5.539658*sin(q1)*cos(q2)-18.
+         97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.539658*sin(q1)*cos(q2)-18.97239
+         *sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(q1)*sin(q4)*cos(q3)+5.539658*
+         sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(
+         q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18.97239*sin(q3)*sin(q4)*cos(q2)
+         -cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))) - 0.001622098*g*(
+         18.97239*sin(q2)-cos(q2)*(5.539658*sin(q1)-cos(q1)))*(mD*(1.772113*sin
+         (q2)+5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(q2)+
+         5.888667*sin(q1)*cos(q2)-cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(q2)*
+         cos(q4)+sin(q1)*sin(q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+5.88
+         8667*sin(q4)*cos(q1)*cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)
+         *sin(q3)*sin(q4))-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))))
+         - IDyy*cos(q2)*q1'*q2' - IDxx*(sin(q3)*q2'+cos(q2)*cos(q3)*q1')*(cos(
+         q3)*q2'-sin(q3)*cos(q2)*q1') - cos(q4)*(IExx*(q4'+sin(q3)*q2'+cos(q2)*
+         cos(q3)*q1')*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*
+         cos(q2)*q1'))+IEyy*(cos(q2)*cos(q4)*q1'*q2'-sin(q4)*q4'*(q3'+sin(q2)*
+         q1')-cos(q4)*q4'*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')-sin(q4)*(sin(q2)*
+         sin(q3)*q1'*q2'-sin(q3)*q2'*q3'-cos(q2)*cos(q3)*q1'*q3')))
+
+-> (178) bvecf[4] = THRz + 0.001622098*g*(sin(q3)*(sin(q1)+5.888667*cos(q1))-
+         cos(q3)*(1.772113*cos(q2)-sin(q2)*(5.888667*sin(q1)-cos(q1))))*(mD*(
+         5.539658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+2*mE*(5.53
+         9658*sin(q1)*cos(q2)-18.97239*sin(q2)-cos(q1)*cos(q2))+1.05*mE*(sin(
+         q1)*sin(q4)*cos(q3)+5.539658*sin(q4)*cos(q1)*cos(q3)+5.539658*sin(q1)*
+         (cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-18.97239*sin(q2)*cos(q4)-18
+         .97239*sin(q3)*sin(q4)*cos(q2)-cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(
+         q3)*sin(q4)))) + 0.2041*mE*q1'*(sin(q2)*cos(q3)*q2'+sin(q3)*cos(q2)*
+         q3') + 0.084*mE*sin(q4)*(q4'+sin(q3)*q2'+cos(q2)*cos(q3)*q1')^2 + IDxx
+         *(q3'+sin(q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1') + 0.168*mE*cos(
+         q4)*q1'*(sin(q2)*cos(q3)*q2'+sin(q3)*cos(q2)*q3') + IExx*(sin(q4)*(q3'
+         +sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1'))*(cos(q4)*(q3'
+         +sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) - 0.001622098
+         *g*(sin(q3)*(sin(q1)+5.539658*cos(q1))+cos(q3)*(18.97239*cos(q2)+sin(
+         q2)*(5.539658*sin(q1)-cos(q1))))*(mD*(1.772113*sin(q2)+5.888667*sin(
+         q1)*cos(q2)-cos(q1)*cos(q2))+2*mE*(1.772113*sin(q2)+5.888667*sin(q1)*
+         cos(q2)-cos(q1)*cos(q2))+1.05*mE*(1.772113*sin(q2)*cos(q4)+sin(q1)*sin
+         (q4)*cos(q3)+1.772113*sin(q3)*sin(q4)*cos(q2)+5.888667*sin(q4)*cos(q1)
+         *cos(q3)+5.888667*sin(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4))-
+         cos(q1)*(cos(q2)*cos(q4)-sin(q2)*sin(q3)*sin(q4)))) - IDyy*(q3'+sin(
+         q2)*q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1') - IDzz*(cos(q3)*q2'*q3'-sin
+         (q2)*cos(q3)*q1'*q2'-sin(q3)*cos(q2)*q1'*q3') - IEzz*(cos(q3)*q2'*q3'-
+         sin(q2)*cos(q3)*q1'*q2'-sin(q3)*cos(q2)*q1'*q3') - 0.04*mD*(cos(q3)*
+         q2'*q3'-sin(q2)*cos(q3)*q1'*q2'-sin(q3)*cos(q2)*q1'*q3'-(q3'+sin(q2)*
+         q1')*(cos(q3)*q2'-sin(q3)*cos(q2)*q1')) - 0.084*mE*(2.429762*cos(q3)*
+         q2'*q3'+(q3'+sin(q2)*q1')*(1.904762*sin(q3)*cos(q2)*q1'-1.904762*cos(
+         q3)*q2'-2*cos(q3)*cos(q4)*q2'-sin(q4)*(q3'+sin(q2)*q1'))) - 0.0441*mE*
+         cos(q4)*(3.809524*cos(q3)*q2'*q3'+(q3'+sin(q2)*q1')*(3.809524*sin(q3)*
+         cos(q2)*q1'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(q3)*q2'-sin(q3)*cos
+         (q2)*q1'))) - IEyy*(sin(q4)*(q3'+sin(q2)*q1')+cos(q4)*(cos(q3)*q2'-sin
+         (q3)*cos(q2)*q1'))*(cos(q4)*(q3'+sin(q2)*q1')-sin(q4)*(cos(q3)*q2'-sin
+         (q3)*cos(q2)*q1')) - 0.0441*mE*sin(q4)*(1.904762*(sin(q3)*q2'+cos(q2)*
+         cos(q3)*q1')^2-(cos(q3)*q2'-sin(q3)*cos(q2)*q1')*(1.904762*sin(q3)*cos
+         (q2)*q1'-1.904762*cos(q3)*q2'-sin(q4)*(q3'+sin(q2)*q1')-cos(q4)*(cos(
+         q3)*q2'-sin(q3)*cos(q2)*q1')))
+
+   (179) % MATLAB EQUATIONS
+   (180) TKRz=0
+-> (181) TKRz = 0
+
+   (182) THRy=0
+-> (183) THRy = 0
+
+   (184) THRx=0
+-> (185) THRx = 0
+
+   (186) THRz=0
+-> (187) THRz = 0
+
+   (188) Input q1=0.1,q2=-0.5,q3=-0.3,q4=0.2
+   (189) Input q1'=-0.5,q2'=-0.1,q3'=0.2,q4'=-0.4
+   (190) Input tInitial=0,tFinal=1
+   (191) Input integStp=0.01,absError=1.0e-5
+   (192) Output Amati,bveci
+   (193) Output Amatf,bvecf
+   (194) Output t,KE,PE,TE
+   (195) Unknowns = [q1'',q2'',q3'',q4'']
+-> (196) Unknowns = [q1'', q2'', q3'', q4'']
+
+   (197) Ode(Zero,Unknowns) KickingModelEqns.m
+
+   (198) % Road Map - inverse 
+   (199) % “Free body”   Equation   Direction   Unknowns
+   (200) % -----------   --------   ---------   --------
+   (201) %      E         M_E_EK>      ez>         TKRz 
+   (202) %     DE        M_DE_DH>      dx>         THRx
+   (203) %     DE        M_DE_DH>      dy>         THRy
+   (204) %     DE        M_DE_DH>      dz>         THRz

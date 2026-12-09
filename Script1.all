@@ -1,0 +1,28 @@
+   (1) % MECH 409 Course Project
+   (2) % Script 1: left-leg rotations -> torso orientation C_N for Script 2
+   (3) % run Script1.al
+   (4) % Set up problem
+   (5) SetDefaults(Autolev)
+   (6) SetBasisSubscripts(x,y,z)
+   (7) SetAutoOverwrite(On)
+   (8) Degrees Off
+   (9) Newtonian N
+   (10) Frames A, B, C, A1, CL1, CL2
+   (11) % Rotation Matrix
+   (12) SimpRot(N, A1, 1, 0.0076)
+-> (13) N_A1 = [1, 0, 0; 0, 0.9999711, -0.007599927; 0, 0.007599927, 0.9999711]
+
+   (14) SimpRot(A1, A, 3, -0.0047)
+-> (15) A1_A = [0.999989, 0.004699983, 0; -0.004699983, 0.999989, 0; 0, 0, 1]
+
+   (16) SimpRot(A, B, 3, 0.1964)
+-> (17) A_B = [0.9807754, -0.1951398, 0; 0.1951398, 0.9807754, 0; 0, 0, 1]
+
+   (18) SimpRot(B, CL1, 2, -0.2826)
+-> (19) B_CL1 = [0.9603337, 0, -0.2788535; 0, 1, 0; 0.2788535, 0, 0.9603337]
+
+   (20) SimpRot(CL1, CL2, 1, -0.0586)
+-> (21) CL1_CL2 = [1, 0, 0; 0, 0.9982835, 0.05856647; 0, -0.05856647, 0.9982835]
+
+   (22) SimpRot(CL2, C, 3, -0.3509)
+-> (23) CL2_C = [0.9390637, 0.3437431, 0; -0.3437431, 0.9390637, 0; 0, 0, 1]
